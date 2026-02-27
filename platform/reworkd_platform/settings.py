@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     openai_api_version: str = "2023-08-01-preview"
     azure_openai_deployment_name: str = "<Should be updated via env if using azure>"
 
+    # Avian (OpenAI-compatible provider)
+    avian_api_base: str = "https://api.avian.io/v1"
+    avian_api_key: Optional[str] = None
+
     # Helicone
     helicone_api_base: str = "https://oai.hconeai.com/v1"
     helicone_api_key: Optional[str] = None
