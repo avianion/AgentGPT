@@ -3,7 +3,7 @@ from typing import Any, Dict, Optional, Tuple, Type, Union
 from langchain.chat_models import AzureChatOpenAI, ChatOpenAI
 from pydantic import Field
 
-from reworkd_platform.schemas.agent import LLM_Model, ModelSettings
+from reworkd_platform.schemas.agent import AVIAN_MODELS, LLM_Model, ModelSettings
 from reworkd_platform.schemas.user import UserBase
 from reworkd_platform.settings import Settings
 
@@ -33,16 +33,29 @@ def create_model(
     streaming: bool = False,
     force_model: Optional[LLM_Model] = None,
 ) -> WrappedChat:
+    llm_model = force_model or model_settings.model
+    use_avian = llm_model in AVIAN_MODELS and not model_settings.custom_api_key
     use_azure = (
-        not model_settings.custom_api_key and "azure" in settings.openai_api_base
+        not use_avian
+        and not model_settings.custom_api_key
+        and "azure" in settings.openai_api_base
     )
 
-    llm_model = force_model or model_settings.model
     model: Type[WrappedChat] = WrappedChatOpenAI
-    base, headers, use_helicone = get_base_and_headers(settings, model_settings, user)
+
+    if use_avian:
+        base = settings.avian_api_base
+        api_key = settings.avian_api_key or settings.openai_api_key
+        headers = None
+    else:
+        base, headers, use_helicone = get_base_and_headers(
+            settings, model_settings, user
+        )
+        api_key = model_settings.custom_api_key or settings.openai_api_key
+
     kwargs = {
         "openai_api_base": base,
-        "openai_api_key": model_settings.custom_api_key or settings.openai_api_key,
+        "openai_api_key": api_key,
         "temperature": model_settings.temperature,
         "model": llm_model,
         "max_tokens": model_settings.max_tokens,

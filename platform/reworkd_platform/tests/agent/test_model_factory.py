@@ -136,3 +136,69 @@ def test_custom_model_settings(model_settings: ModelSettings, streaming: bool):
     assert model.model_name.startswith(model_settings.model)
     assert model.max_tokens == model_settings.max_tokens
     assert model.streaming == streaming
+
+
+@pytest.mark.parametrize(
+    "avian_model",
+    [
+        "deepseek/deepseek-v3.2",
+        "moonshotai/kimi-k2.5",
+        "z-ai/glm-5",
+        "minimax/minimax-m2.5",
+    ],
+)
+def test_create_model_avian(avian_model):
+    user = UserBase(id="user_id", email="test@example.com")
+    settings = Settings(
+        avian_api_key="avian_test_key",
+        avian_api_base="https://api.avian.io/v1",
+        openai_api_key="openai_key",
+    )
+    model_settings = ModelSettings(
+        temperature=0.7,
+        model=avian_model,
+        max_tokens=500,
+    )
+
+    result = create_model(settings, model_settings, user, streaming=False)
+    assert isinstance(result, WrappedChatOpenAI)
+    assert result.openai_api_base == "https://api.avian.io/v1"
+    assert result.openai_api_key == "avian_test_key"
+    assert result.model_name == avian_model
+    assert result.temperature == 0.7
+    assert result.max_tokens == 500
+
+
+def test_avian_model_falls_back_to_openai_key():
+    """When avian_api_key is not set, Avian models should fall back to openai_api_key."""
+    user = UserBase(id="user_id", email="test@example.com")
+    settings = Settings(
+        avian_api_key=None,
+        openai_api_key="openai_fallback_key",
+    )
+    model_settings = ModelSettings(
+        model="deepseek/deepseek-v3.2",
+        max_tokens=500,
+    )
+
+    result = create_model(settings, model_settings, user)
+    assert result.openai_api_base == "https://api.avian.io/v1"
+    assert result.openai_api_key == "openai_fallback_key"
+
+
+def test_avian_model_with_custom_api_key_uses_openai():
+    """When a custom API key is provided, Avian models should use OpenAI base URL."""
+    user = UserBase(id="user_id", email="test@example.com")
+    settings = Settings(
+        avian_api_key="avian_key",
+        openai_api_key="openai_key",
+    )
+    model_settings = ModelSettings(
+        model="deepseek/deepseek-v3.2",
+        max_tokens=500,
+        custom_api_key="user_custom_key",
+    )
+
+    result = create_model(settings, model_settings, user)
+    assert result.openai_api_base == "https://api.openai.com/v1"
+    assert result.openai_api_key == "user_custom_key"

@@ -9,6 +9,10 @@ LLM_Model = Literal[
     "gpt-3.5-turbo",
     "gpt-3.5-turbo-16k",
     "gpt-4",
+    "deepseek/deepseek-v3.2",
+    "moonshotai/kimi-k2.5",
+    "z-ai/glm-5",
+    "minimax/minimax-m2.5",
 ]
 Loop_Step = Literal[
     "start",
@@ -22,6 +26,17 @@ LLM_MODEL_MAX_TOKENS: Dict[LLM_Model, int] = {
     "gpt-3.5-turbo": 4000,
     "gpt-3.5-turbo-16k": 16000,
     "gpt-4": 8000,
+    "deepseek/deepseek-v3.2": 65000,
+    "moonshotai/kimi-k2.5": 8000,
+    "z-ai/glm-5": 16000,
+    "minimax/minimax-m2.5": 16000,
+}
+
+AVIAN_MODELS = {
+    "deepseek/deepseek-v3.2",
+    "moonshotai/kimi-k2.5",
+    "z-ai/glm-5",
+    "minimax/minimax-m2.5",
 }
 
 
